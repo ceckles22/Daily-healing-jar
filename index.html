@@ -536,7 +536,7 @@ $("share").onclick=async()=>{
  function cross(x,y,h,w){c.save();c.shadowColor="rgba(35,29,25,.32)";c.shadowBlur=18;c.fillStyle="#4b382c";c.fillRect(x-w/2,y-h,w,h);c.fillRect(x-h*.36,y-h*.70,w+h*.72,h*.105);c.restore();c.strokeStyle="rgba(222,190,151,.24)";c.lineWidth=2;c.beginPath();c.moveTo(x-w*.18,y-h*.82);c.lineTo(x-w*.18,y-8);c.stroke()}
  cross(805,1150,315,34);cross(650,1155,220,25);cross(955,1150,220,25);
  c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(255,249,240,.85)";c.shadowBlur=16;c.fillStyle="#493e43";c.font="italic 43px Georgia";c.fillText("A Verse for Your Heart",540,285);
- const words=currentVerse.text.trim().split(/\\s+/);let fontSize=48,lines=[],lineHeight=0;
+ const words=currentVerse.text.trim().split(/\s+/);let fontSize=48,lines=[],lineHeight=0;
  function makeLines(size){
   c.font="600 "+size+"px Georgia";const maxWidth=850,out=[];let line="";
   for(const word of words){
@@ -548,16 +548,17 @@ $("share").onclick=async()=>{
   if(line)out.push(line);
   return out;
  }
- // Keep the verse readable and wrap it into multiple lines.
  lines=makeLines(fontSize);
  while(lines.length>7&&fontSize>36){fontSize-=2;lines=makeLines(fontSize)}
  lineHeight=Math.round(fontSize*1.28);
- const textTop=370,textBottom=890,maxTextHeight=textBottom-textTop;
+ const textTop=430,textBottom=910,maxTextHeight=textBottom-textTop;
  if(lines.length*lineHeight>maxTextHeight){fontSize=36;lines=makeLines(fontSize);lineHeight=Math.round(fontSize*1.25)}
+ c.textAlign="center";c.textBaseline="middle";c.shadowBlur=0;c.fillStyle="#493e43";
+ c.font="bold 34px Georgia";c.fillText(currentVerse.ref+" · WEB",540,355);
  let y=textTop+(maxTextHeight-lines.length*lineHeight)/2+lineHeight/2;
  c.font="600 "+fontSize+"px Georgia";
  lines.forEach(l=>{c.fillText(l,540,y);y+=lineHeight});
- c.shadowBlur=0;c.fillStyle="#fff8f0";c.font="bold 35px Georgia";c.fillText(currentVerse.ref+" · WEB",540,1000);c.font="italic 28px Georgia";c.fillText("Daily Encouragement and Healing Jar",540,1312);
+c.font="italic 28px Georgia";c.fillText("Daily Encouragement and Healing Jar",540,1312);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)return;const file=new File([blob],"bible-verse.png",{type:"image/png"});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"A Verse for Your Heart"})}else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bible-verse.png";a.click();URL.revokeObjectURL(url)}}catch(e){}
 };
