@@ -490,29 +490,35 @@ let savedEncouragements=JSON.parse(localStorage.getItem("savedEncouragements")||
 function renderSavedEncouragements(){const host=$("savedEncouragements");host.innerHTML="";if(!savedEncouragements.length){host.textContent="Your saved encouragements will appear here.";return}savedEncouragements.forEach((item,i)=>{const card=document.createElement("div");card.className="prayer-entry";const message=document.createElement("p");message.textContent=item.message;const remove=document.createElement("button");remove.textContent="Remove";remove.onclick=()=>{savedEncouragements.splice(i,1);localStorage.setItem("savedEncouragements",JSON.stringify(savedEncouragements));renderSavedEncouragements()};card.append(message,remove);host.appendChild(card)})}
 $("saveDaily").onclick=()=>{if(!savedEncouragements.some(x=>x.message===encouragement[encouragementIndex]))savedEncouragements.unshift({message:encouragement[encouragementIndex]});localStorage.setItem("savedEncouragements",JSON.stringify(savedEncouragements));renderSavedEncouragements();$("saveDaily").textContent="✓ Saved"};
 renderSavedEncouragements();
-// Create a shareable image card with a refined sunrise landscape and centered, fitted message.
+// Create a shareable image card with clean hills and reliably wrapped, centered text.
 $("shareDaily").onclick=async()=>{
  const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;const c=canvas.getContext("2d");
  const sky=c.createLinearGradient(0,0,0,1350);sky.addColorStop(0,"#c7b9c1");sky.addColorStop(.32,"#f5d9d0");sky.addColorStop(.62,"#f4b985");sky.addColorStop(1,"#696f67");c.fillStyle=sky;c.fillRect(0,0,1080,1350);
  const sun=c.createRadialGradient(790,800,10,790,800,570);sun.addColorStop(0,"rgba(255,247,218,.95)");sun.addColorStop(.22,"rgba(255,222,177,.42)");sun.addColorStop(1,"rgba(255,222,177,0)");c.fillStyle=sun;c.fillRect(150,180,930,950);
- // Layered distant ridges and a natural foreground slope.
+ // Layered mountain ridges and a smooth foreground hill, without decorative speckles or grass strokes.
  for(let k=0;k<4;k++){c.beginPath();const base=1010+k*58;c.moveTo(0,base);for(let x=0;x<=1080;x+=90)c.lineTo(x,base-35-Math.sin((x/1080*Math.PI*2)+(k*.8))*48);c.lineTo(1080,1350);c.lineTo(0,1350);c.closePath();c.fillStyle=["#b5a0a0","#99888a","#777a70","#505d50"][k];c.fill()}
- // Atmospheric haze over the ridge line.
  const haze=c.createLinearGradient(0,830,0,1120);haze.addColorStop(0,"rgba(255,228,205,0)");haze.addColorStop(.55,"rgba(255,225,202,.32)");haze.addColorStop(1,"rgba(255,225,202,0)");c.fillStyle=haze;c.fillRect(0,800,1080,320);
- // Cross silhouettes, with subtle wood grain.
  function cross(x,y,h,w){c.save();c.shadowColor="rgba(35,29,25,.32)";c.shadowBlur=18;c.fillStyle="#4b382c";c.fillRect(x-w/2,y-h,w,h);c.fillRect(x-h*.36,y-h*.70,w+h*.72,h*.105);c.restore();c.strokeStyle="rgba(222,190,151,.24)";c.lineWidth=2;c.beginPath();c.moveTo(x-w*.18,y-h*.82);c.lineTo(x-w*.18,y-8);c.stroke()}
  cross(805,1150,315,34);cross(650,1155,220,25);cross(955,1150,220,25);
- // Fine grasses and understated blossoms.
- for(let i=0;i<180;i++){const x=(i*83)%1080,y=1135+(i*37)%215;c.strokeStyle=i%3?"rgba(202,190,143,.72)":"rgba(235,211,174,.8)";c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-12,y-24,x+(i%21)-10,y-48);c.stroke()}
- function flower(x,y,r){for(let k=0;k<5;k++){const a=k*Math.PI*2/5;c.beginPath();c.ellipse(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.32,r*.53,a,0,Math.PI*2);c.fillStyle="rgba(255,241,229,.9)";c.fill()}c.beginPath();c.arc(x,y,r*.16,0,Math.PI*2);c.fillStyle="#d6ad70";c.fill()}
- for(let i=0;i<27;i++)flower((i*173)%1080,1210+(i*47)%125,10+(i%3)*3);
- // Refined typography: message is wrapped, dynamically sized, and centered as one block.
- c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(255,249,240,.8)";c.shadowBlur=16;c.fillStyle="#493e43";
- c.font="italic 43px Georgia";c.fillText("A Little Encouragement for You Today",540,325);
- const words=encouragement[encouragementIndex].trim().split(/\\s+/);let fontSize=66,lines=[];
- function wrap(size){c.font="600 "+size+"px Georgia";const out=[];let line="";words.forEach(w=>{const test=line?line+" "+w:w;if(c.measureText(test).width>850&&line){out.push(line);line=w}else line=test});if(line)out.push(line);return out}
- while(fontSize>42){lines=wrap(fontSize);if(lines.length<=5)break;fontSize-=2}
- lines=wrap(fontSize);const lineHeight=Math.round(fontSize*1.28),total=lines.length*lineHeight;let y=600-total/2+lineHeight/2;
+ c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(255,249,240,.85)";c.shadowBlur=16;c.fillStyle="#493e43";
+ c.font="italic 43px Georgia";c.fillText("A Little Encouragement for You Today",540,285);
+ // Wrap on real whitespace, then reduce font size until every line fits inside the sky text area.
+ const words=encouragement[encouragementIndex].trim().split(/\s+/);let fontSize=64,lines=[],lineHeight=0;
+ function makeLines(size){
+  c.font="600 "+size+"px Georgia";const maxWidth=850,out=[];let line="";
+  words.forEach(word=>{
+   let candidate=line?line+" "+word:word;
+   if(c.measureText(candidate).width<=maxWidth){line=candidate;return}
+   if(line){out.push(line);line=""}
+   if(c.measureText(word).width<=maxWidth){line=word;return}
+   let part="";for(const ch of word){if(part&&c.measureText(part+ch).width>maxWidth){out.push(part);part=ch}else part+=ch}line=part;
+  });
+  if(line)out.push(line);return out;
+ }
+ const textTop=390,textBottom=900,maxTextHeight=textBottom-textTop;
+ while(fontSize>30){lines=makeLines(fontSize);lineHeight=Math.round(fontSize*1.22);if(lines.length*lineHeight<=maxTextHeight)break;fontSize-=2}
+ lines=makeLines(fontSize);lineHeight=Math.round(fontSize*1.22);
+ const blockHeight=lines.length*lineHeight;let y=textTop+(maxTextHeight-blockHeight)/2+lineHeight/2;
  c.font="600 "+fontSize+"px Georgia";lines.forEach(l=>{c.fillText(l,540,y);y+=lineHeight});
  c.shadowBlur=0;c.fillStyle="rgba(255,249,242,.94)";c.font="italic 28px Georgia";c.fillText("Daily Encouragement and Healing Jar",540,1312);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)return;const file=new File([blob],"daily-encouragement.png",{type:"image/png"});
