@@ -537,9 +537,9 @@ $("share").onclick=async()=>{
  cross(805,1150,315,34);cross(650,1155,220,25);cross(955,1150,220,25);
  c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(255,249,240,.85)";c.shadowBlur=16;c.fillStyle="#493e43";c.font="italic 43px Georgia";c.fillText("A Verse for Your Heart",540,285);
  const words=currentVerse.text.trim().split(/\\s+/);let fontSize=64,lines=[],lineHeight=0;
- function makeLines(size){c.font="600 "+size+"px Georgia";const maxWidth=850,out=[];let line="";words.forEach(word=>{let candidate=line?line+" "+word:word;if(c.measureText(candidate).width<=maxWidth){line=candidate;return}if(line){out.push(line);line=""}if(c.measureText(word).width<=maxWidth){line=word;return}let part="";for(const ch of word){if(part&&c.measureText(part+ch).width>maxWidth){out.push(part);part=ch}else part+=ch}line=part});if(line)out.push(line);return out}
+ function makeLines(size){c.font="600 "+size+"px Georgia";const maxWidth=850,out=[];let line="";for(const word of words){const candidate=line?line+" "+word:word;if(c.measureText(candidate).width<=maxWidth){line=candidate;continue}if(line)out.push(line);line=word}if(line)out.push(line);return out}
  const textTop=370,textBottom=890,maxTextHeight=textBottom-textTop;
- while(fontSize>24){lines=makeLines(fontSize);lineHeight=Math.round(fontSize*1.22);if(lines.length*lineHeight<=maxTextHeight)break;fontSize-=2}
+ while(fontSize>14){lines=makeLines(fontSize);lineHeight=Math.round(fontSize*1.22);if(lines.length*lineHeight<=maxTextHeight&&lines.every(line=>c.measureText(line).width<=850))break;fontSize-=2}
  lines=makeLines(fontSize);lineHeight=Math.round(fontSize*1.22);let y=textTop+(maxTextHeight-lines.length*lineHeight)/2+lineHeight/2;c.font="600 "+fontSize+"px Georgia";lines.forEach(l=>{c.fillText(l,540,y);y+=lineHeight});
  c.shadowBlur=0;c.fillStyle="#fff8f0";c.font="bold 35px Georgia";c.fillText(currentVerse.ref+" · WEB",540,1000);c.font="italic 28px Georgia";c.fillText("Daily Encouragement and Healing Jar",540,1312);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)return;const file=new File([blob],"bible-verse.png",{type:"image/png"});
