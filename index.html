@@ -44,6 +44,16 @@ h1{font-size:clamp(27px,7vw,35px);line-height:1.1;color:#283b50;text-shadow:0 1p
 .mood-divider{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
 .mood-divider span{height:1px;background:#526477;flex:1}
 .mood-divider h2{font:600 21px Georgia,serif;color:#283b50;white-space:nowrap;margin:0}
+.daily-scripture{margin:17px auto 0;padding:14px 12px 4px;border-top:1px solid #dfc9ce;max-width:430px}
+.daily-scripture>a{display:inline-block;margin-top:7px;color:#965e72;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.daily-verse{font:15px/1.55 Georgia,serif;color:#675b63;margin:9px 0 4px}
+.jar-opening{animation:jarGlow 1.15s ease-in-out}
+@keyframes jarGlow{0%{filter:drop-shadow(0 0 0 #f5d7a0)}45%{filter:drop-shadow(0 0 18px #e8b96c)}100%{filter:drop-shadow(0 0 0 #f5d7a0)}}
+.prayer-entry{background:#fffaf8;border:1px solid #eadde2;border-radius:15px;padding:13px;margin:10px 0}
+.prayer-entry time{display:block;color:#9a7182;font-size:12px;margin-bottom:6px}
+.prayer-entry p{white-space:pre-wrap;margin:0 0 10px;font:15px/1.5 Georgia,serif}
+.prayer-entry button{border:0;background:#f0e5e9;color:#795a68;border-radius:999px;padding:7px 12px;margin-right:6px;cursor:pointer}
+
 </style></head>
 <body><main>
 <header><div class="hero-art" role="img" aria-label="A glowing glass jar with a cross overlooking mountains at sunset"></div><h1>Daily Encouragement and Healing Jar</h1><div class="tag">A little reminder of God’s love,<br>for whatever your heart is feeling.</div></header>
@@ -52,6 +62,12 @@ h1{font-size:clamp(27px,7vw,35px);line-height:1.1;color:#283b50;text-shadow:0 1p
 <div class="encouragement-heading">A Little Encouragement<br>for You Today <span aria-hidden="true">♡</span></div>
 <button class="open-jar" id="openJar" type="button"><span aria-hidden="true">♧</span> Open the Jar</button>
 <p class="daily hidden" id="daily"></p>
+<div class="daily-scripture hidden" id="dailyScripture">
+  <div class="ref">A SCRIPTURE TO CARRY WITH YOU</div>
+  <a id="dailyPassage" target="_blank" rel="noopener">Loading today’s passage…</a>
+  <p id="dailyVerseText" class="daily-verse"></p>
+  <button class="btn secondary" id="shareDaily" type="button">♡ Share this encouragement</button>
+</div>
 </div>
 <div class="mood-section">
 <div class="mood-divider"><span></span><h2>Or Choose a Mood</h2><span></span></div>
@@ -69,6 +85,15 @@ h1{font-size:clamp(27px,7vw,35px);line-height:1.1;color:#283b50;text-shadow:0 1p
 <button class="btn secondary" id="share">Share verse</button>
 </div>
 <div id="status" class="note"></div>
+</section>
+
+<section class="panel" id="prayerJournal">
+  <h2>My Prayer Journal ♡</h2>
+  <p class="daily">A quiet place to write prayers, thoughts, and things you want to bring to God. Your entries stay on this phone only.</p>
+  <label class="journal-label" for="prayerEntry">Your prayer or reflection</label>
+  <textarea id="prayerEntry" rows="4" placeholder="Write what's on your heart..."></textarea>
+  <div class="actions"><button class="btn" id="savePrayer" type="button">Save journal entry</button></div>
+  <div id="prayerEntries" class="daily" style="margin-top:14px"></div>
 </section>
 <section class="panel" id="studyHome"><h2>Guided Bible Studies ✨</h2><p class="daily">Ten seven-day studies to help you grow in faith, find encouragement, and spend meaningful time in Scripture.</p><div id="studyList" class="study-list"></div></section>
 <section class="panel hidden" id="studyLesson"><button class="back" id="studyBack">← All Bible studies</button><div class="ref" id="studyDay"></div><h2 id="studyLessonTitle" style="margin-top:10px"></h2><p class="daily" id="studyFocus"></p><div class="study-scripture"><strong>Read Scripture</strong><br><a id="studyPassage" target="_blank" rel="noopener"></a><div class="note">Tap the passage to read it on Bible.com.</div></div><h2 style="margin-top:20px">Reflect</h2><p class="daily" id="studyPrompt"></p><label for="studyJournal" class="journal-label">Your thoughts and prayer</label><textarea id="studyJournal" rows="5" placeholder="Write what's on your heart..."></textarea><div class="actions"><button class="btn secondary" id="studyPrev">Previous</button><button class="btn" id="studyComplete">Mark day complete</button><button class="btn secondary" id="studyNext">Next day</button></div><div class="note" id="studyStatus"></div></section>
@@ -447,10 +472,17 @@ const encouragement=[
 ];
 const bibleBookCodes={"Genesis":"GEN","Exodus":"EXO","Leviticus":"LEV","Numbers":"NUM","Deuteronomy":"DEU","Joshua":"JOS","Judges":"JDG","Ruth":"RUT","1 Samuel":"1SA","2 Samuel":"2SA","1 Kings":"1KI","2 Kings":"2KI","1 Chronicles":"1CH","2 Chronicles":"2CH","Ezra":"EZR","Nehemiah":"NEH","Esther":"EST","Job":"JOB","Psalm":"PSA","Psalms":"PSA","Proverbs":"PRO","Ecclesiastes":"ECC","Isaiah":"ISA","Jeremiah":"JER","Lamentations":"LAM","Ezekiel":"EZK","Daniel":"DAN","Hosea":"HOS","Joel":"JOL","Amos":"AMO","Obadiah":"OBA","Jonah":"JON","Micah":"MIC","Nahum":"NAM","Habakkuk":"HAB","Zephaniah":"ZEP","Haggai":"HAG","Zechariah":"ZEC","Malachi":"MAL","Matthew":"MAT","Mark":"MRK","Luke":"LUK","John":"JHN","Acts":"ACT","Romans":"ROM","1 Corinthians":"1CO","2 Corinthians":"2CO","Galatians":"GAL","Ephesians":"EPH","Philippians":"PHP","Colossians":"COL","1 Thessalonians":"1TH","2 Thessalonians":"2TH","1 Timothy":"1TI","2 Timothy":"2TI","Titus":"TIT","Philemon":"PHM","Hebrews":"HEB","James":"JAS","1 Peter":"1PE","2 Peter":"2PE","1 John":"1JN","2 John":"2JN","3 John":"3JN","Jude":"JUD","Revelation":"REV"};
 function bibleComUrl(reference){const m=reference.match(/^(1|2|3)?\s*([A-Za-z ]+?)\s+(\d+):(\d+)(?:-(\d+))?$/);if(!m)return 'https://www.bible.com/versions/206';const book=((m[1]?m[1]+' ':'')+m[2]).trim();const code=bibleBookCodes[book];return code?'https://www.bible.com/bible/206/'+code+'.'+m[3]+'.'+m[4]+(m[5]?'-'+m[5]:''):'https://www.bible.com/versions/206'}
+const dailyScriptureRefs=["Psalm 46:1","Philippians 4:6-7","Psalm 139:14","Matthew 11:28","Isaiah 41:10","Lamentations 3:22-23","Romans 8:38-39","Proverbs 3:5-6","Psalm 34:18","John 14:27","Psalm 23:1-4","1 Peter 5:7","2 Corinthians 12:9","Psalm 30:5","Isaiah 40:31","Romans 15:13","Psalm 118:24","James 1:17","Zephaniah 3:17","Psalm 16:11","Colossians 3:15","Psalm 62:8","Joshua 1:9","Galatians 6:9","Ephesians 2:10","1 Thessalonians 5:18","Psalm 37:5","Hebrews 13:5","Isaiah 26:3","2 Corinthians 1:3-4","Psalm 27:1","Micah 6:8","John 15:5","Psalm 121:1-2","Proverbs 16:3","Matthew 6:34","Romans 12:12","Psalm 55:22","Isaiah 43:2","1 John 4:18","Psalm 100:4-5","Ephesians 4:32","Philippians 1:6","Psalm 91:1-2","Hebrews 4:16","Psalm 9:9","John 16:33","Romans 8:28","Psalm 143:8","Matthew 5:4","2 Timothy 1:7","Psalm 56:3","Colossians 3:23","Proverbs 4:23","1 Corinthians 13:4-7","Psalm 73:26","Isaiah 61:3","James 1:5","Psalm 145:18","Deuteronomy 31:8","John 10:10","Romans 12:18","Psalm 126:5","1 Peter 1:6-7","Matthew 5:9","Psalm 40:1-3","2 Thessalonians 3:3","Revelation 21:4","Psalm 19:14","Hebrews 12:1-2","John 8:36","Numbers 6:24-26"];
 const $=id=>document.getElementById(id);
 const today=new Date(); const day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
 const yearStart=Math.floor(Date.UTC(today.getFullYear(),0,1)/86400000);let dayOfYear=day-yearStart;if(new Date(today.getFullYear(),1,29).getMonth()===1&&today.getMonth()>1)dayOfYear--;const encouragementIndex=((dayOfYear%365)+365)%365;$("daily").textContent=encouragement[encouragementIndex];
-$("openJar").onclick=()=>{const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";};
+const dailyReference=dailyScriptureRefs[Math.floor(encouragementIndex/5)];
+const dailyPassageUrl=bibleComUrl(dailyReference);
+$("dailyPassage").textContent=dailyReference+" · Read on Bible.com";
+$("dailyPassage").href=dailyPassageUrl;
+async function loadDailyVerse(){try{const response=await fetch("https://bible-api.com/"+encodeURIComponent(dailyReference)+"?translation=web");if(!response.ok)throw new Error("unavailable");const data=await response.json();$("dailyVerseText").textContent=(data.text||"").trim()}catch(e){$("dailyVerseText").textContent="Tap the Scripture reference above to read today’s passage."}}
+loadDailyVerse();
+$("openJar").onclick=()=>{const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("dailyScripture").classList.toggle("hidden",!opening);$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";if(opening){$("openJar").classList.remove("jar-opening");void $("openJar").offsetWidth;$("openJar").classList.add("jar-opening")}};
 moods.forEach(([name,emoji,color])=>{const b=document.createElement("button");b.className="mood";b.style.background=color;b.innerHTML=`<span>${emoji}</span>${name}`;b.onclick=()=>chooseMood(name);$("moods").appendChild(b)});
 let currentMood="",currentVerse=null,used=JSON.parse(localStorage.getItem("usedVerses")||"{}"),favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
 function renderSaved(){const el=$("saved");el.innerHTML="";if(!favorites.length){el.textContent="Your favorite verses will appear here.";return}favorites.forEach(v=>{const d=document.createElement("div");d.style.cssText="padding:10px 0;border-bottom:1px solid #eadde2";d.innerHTML=`<div style="font:16px Georgia;line-height:1.4"></div><div class="ref" style="margin-top:6px"></div>`;d.children[0].textContent=v.text;d.children[1].textContent=v.ref;el.appendChild(d)})}
@@ -459,6 +491,15 @@ async function chooseMood(name){currentMood=name;$("home").classList.add("hidden
 async function nextVerse(){const list=categories[currentMood];if(!used[currentMood])used[currentMood]=[];let remaining=list.filter(x=>!used[currentMood].includes(x));if(!remaining.length){used[currentMood]=[];remaining=list}const ref=remaining[Math.floor(Math.random()*remaining.length)];used[currentMood].push(ref);localStorage.setItem("usedVerses",JSON.stringify(used));$("verseText").textContent="Finding a verse for you…";$("verseText").href=bibleComUrl(ref);$("verseRef").textContent="";$("status").textContent="";
 try{const url="https://bible-api.com/"+encodeURIComponent(ref)+"?translation=web";const r=await fetch(url);if(!r.ok)throw new Error("Verse service unavailable");const data=await r.json();const text=(data.text||"").trim();if(!text)throw new Error("No verse text returned");currentVerse={ref:data.reference||ref,text};$("verseText").textContent=text;$("verseText").href=bibleComUrl(ref);$("verseRef").innerHTML="";const link=document.createElement("a");link.href=bibleComUrl(ref);link.target="_blank";link.rel="noopener";link.textContent=currentVerse.ref+" · WEB · Read on Bible.com";$("verseRef").appendChild(link);}
 catch(e){$("verseText").textContent="I couldn't load that verse just now. Please check your internet connection and try again.";$("verseText").href=bibleComUrl(ref);$("verseRef").textContent=ref;$("status").textContent="The app needs an internet connection to retrieve Scripture."}}
+
+// Prayer journal: stored only in this browser on this device.
+let prayerEntries=JSON.parse(localStorage.getItem("prayerJournalEntries")||"[]");
+let editingPrayerId=null;
+function renderPrayerEntries(){const host=$("prayerEntries");host.innerHTML="";if(!prayerEntries.length){host.textContent="Your saved prayers will appear here.";return}prayerEntries.slice().sort((a,b)=>b.created-a.created).forEach(entry=>{const card=document.createElement("div");card.className="prayer-entry";const time=document.createElement("time");time.textContent=new Date(entry.created).toLocaleString();const body=document.createElement("p");body.textContent=entry.text;const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{$("prayerEntry").value=entry.text;editingPrayerId=entry.id;$("savePrayer").textContent="Update entry";$("prayerEntry").focus()};const remove=document.createElement("button");remove.textContent="Delete";remove.onclick=()=>{if(confirm("Delete this journal entry?")){prayerEntries=prayerEntries.filter(x=>x.id!==entry.id);localStorage.setItem("prayerJournalEntries",JSON.stringify(prayerEntries));renderPrayerEntries()}};card.append(time,body,edit,remove);host.appendChild(card)})}
+$("savePrayer").onclick=()=>{const value=$("prayerEntry").value.trim();if(!value)return;if(editingPrayerId){const item=prayerEntries.find(x=>x.id===editingPrayerId);if(item)item.text=value;editingPrayerId=null}else prayerEntries.push({id:Date.now(),created:Date.now(),text:value});localStorage.setItem("prayerJournalEntries",JSON.stringify(prayerEntries));$("prayerEntry").value="";$("savePrayer").textContent="Save journal entry";renderPrayerEntries()};
+renderPrayerEntries();
+// Create a shareable image card with the daily encouragement and its Scripture reference.
+$("shareDaily").onclick=async()=>{const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;const c=canvas.getContext("2d");const grad=c.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,"#fff4e9");grad.addColorStop(.52,"#f4e0e5");grad.addColorStop(1,"#e5e8ef");c.fillStyle=grad;c.fillRect(0,0,1080,1350);c.fillStyle="#fffaf8";c.beginPath();c.roundRect(65,65,950,1220,48);c.fill();c.strokeStyle="#e7c9c5";c.lineWidth=5;c.stroke();c.textAlign="center";c.fillStyle="#936b7c";c.font="italic 48px Georgia";c.fillText("A Little Encouragement for You Today",540,175);c.save();c.translate(540,340);c.fillStyle="#d7e6e8";c.strokeStyle="#54798a";c.lineWidth=9;c.beginPath();c.roundRect(-115,-95,230,250,42);c.fill();c.stroke();c.fillStyle="#fffaf8";c.fillRect(-15,-55,30,130);c.fillRect(-65,-5,130,30);c.restore();c.fillStyle="#514650";c.font="42px Georgia";const words=encouragement[encouragementIndex].split(/\s+/);let lines=[],line="";words.forEach(w=>{const test=line?line+" "+w:w;if(c.measureText(test).width>820&&line){lines.push(line);line=w}else line=test});if(line)lines.push(line);let y=690;lines.forEach(l=>{c.fillText(l,540,y);y+=65});c.fillStyle="#a34e62";c.font="bold 36px Arial";c.fillText(dailyReference,540,Math.max(y+65,1000));c.fillStyle="#887b83";c.font="28px Arial";c.fillText("World English Bible · Read the passage at Bible.com",540,Math.max(y+125,1065));c.fillStyle="#936b7c";c.font="italic 30px Georgia";c.fillText("Daily Encouragement and Healing Jar",540,1190);const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)return;const file=new File([blob],"daily-encouragement.png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"A Little Encouragement for You Today",text:dailyReference+" · "+dailyPassageUrl})}else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="daily-encouragement.png";a.click();URL.revokeObjectURL(url)}}catch(e){}};
 $("another").onclick=nextVerse;
 $("back").onclick=()=>{$("versePanel").style.display="none";$("home").classList.remove("hidden")};
 $("favorite").onclick=()=>{if(!currentVerse)return;if(!favorites.some(v=>v.ref===currentVerse.ref&&v.text===currentVerse.text))favorites.unshift(currentVerse);localStorage.setItem("favorites",JSON.stringify(favorites));renderSaved();$("status").textContent="Saved to your favorites."};
