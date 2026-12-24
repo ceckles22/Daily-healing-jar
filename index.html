@@ -468,9 +468,20 @@ const encouragement=[
 const bibleBookCodes={"Genesis":"GEN","Exodus":"EXO","Leviticus":"LEV","Numbers":"NUM","Deuteronomy":"DEU","Joshua":"JOS","Judges":"JDG","Ruth":"RUT","1 Samuel":"1SA","2 Samuel":"2SA","1 Kings":"1KI","2 Kings":"2KI","1 Chronicles":"1CH","2 Chronicles":"2CH","Ezra":"EZR","Nehemiah":"NEH","Esther":"EST","Job":"JOB","Psalm":"PSA","Psalms":"PSA","Proverbs":"PRO","Ecclesiastes":"ECC","Isaiah":"ISA","Jeremiah":"JER","Lamentations":"LAM","Ezekiel":"EZK","Daniel":"DAN","Hosea":"HOS","Joel":"JOL","Amos":"AMO","Obadiah":"OBA","Jonah":"JON","Micah":"MIC","Nahum":"NAM","Habakkuk":"HAB","Zephaniah":"ZEP","Haggai":"HAG","Zechariah":"ZEC","Malachi":"MAL","Matthew":"MAT","Mark":"MRK","Luke":"LUK","John":"JHN","Acts":"ACT","Romans":"ROM","1 Corinthians":"1CO","2 Corinthians":"2CO","Galatians":"GAL","Ephesians":"EPH","Philippians":"PHP","Colossians":"COL","1 Thessalonians":"1TH","2 Thessalonians":"2TH","1 Timothy":"1TI","2 Timothy":"2TI","Titus":"TIT","Philemon":"PHM","Hebrews":"HEB","James":"JAS","1 Peter":"1PE","2 Peter":"2PE","1 John":"1JN","2 John":"2JN","3 John":"3JN","Jude":"JUD","Revelation":"REV"};
 function bibleComUrl(reference){const m=reference.match(/^(1|2|3)?\s*([A-Za-z ]+?)\s+(\d+):(\d+)(?:-(\d+))?$/);if(!m)return 'https://www.bible.com/versions/206';const book=((m[1]?m[1]+' ':'')+m[2]).trim();const code=bibleBookCodes[book];return code?'https://www.bible.com/bible/206/'+code+'.'+m[3]+'.'+m[4]+(m[5]?'-'+m[5]:''):'https://www.bible.com/versions/206'}
 const $=id=>document.getElementById(id);
-const today=new Date(); const day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
-const yearStart=Math.floor(Date.UTC(today.getFullYear(),0,1)/86400000);let dayOfYear=day-yearStart;if(new Date(today.getFullYear(),1,29).getMonth()===1&&today.getMonth()>1)dayOfYear--;const encouragementIndex=((dayOfYear%365)+365)%365;$("daily").textContent=encouragement[encouragementIndex];
-$("openJar").onclick=()=>{const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("dailyActions").classList.toggle("hidden",!opening);$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";if(opening){$("openJar").classList.remove("jar-opening");void $("openJar").offsetWidth;$("openJar").classList.add("jar-opening")}};
+let encouragementIndex=0;
+function updateDailyEncouragement(){
+ const today=new Date();
+ const day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
+ const yearStart=Math.floor(Date.UTC(today.getFullYear(),0,1)/86400000);
+ let dayOfYear=day-yearStart;
+ if(new Date(today.getFullYear(),1,29).getMonth()===1&&today.getMonth()>1)dayOfYear--;
+ encouragementIndex=((dayOfYear%365)+365)%365;
+ $("daily").textContent=encouragement[encouragementIndex];
+}
+updateDailyEncouragement();
+window.addEventListener("pageshow",updateDailyEncouragement);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDailyEncouragement()});
+$("openJar").onclick=()=>{updateDailyEncouragement();const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("dailyActions").classList.toggle("hidden",!opening);$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";if(opening){$("openJar").classList.remove("jar-opening");void $("openJar").offsetWidth;$("openJar").classList.add("jar-opening")}};
 moods.forEach(([name,emoji,color])=>{const b=document.createElement("button");b.className="mood";b.style.background=color;b.innerHTML=`<span>${emoji}</span>${name}`;b.onclick=()=>chooseMood(name);$("moods").appendChild(b)});
 let currentMood="",currentVerse=null,used=JSON.parse(localStorage.getItem("usedVerses")||"{}"),favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
 function renderSaved(){const el=$("saved");el.innerHTML="";if(!favorites.length){el.textContent="Your favorite verses will appear here.";return}favorites.forEach(v=>{const d=document.createElement("div");d.style.cssText="padding:10px 0;border-bottom:1px solid #eadde2";d.innerHTML=`<div style="font:16px Georgia;line-height:1.4"></div><div class="ref" style="margin-top:6px"></div>`;d.children[0].textContent=v.text;d.children[1].textContent=v.ref;el.appendChild(d)})}
