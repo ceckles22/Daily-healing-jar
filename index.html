@@ -29,16 +29,32 @@ button{font:inherit} .versebox{display:none;text-align:center;padding:26px 22px}
 .encouragement-card .daily{max-width:420px;margin:13px auto 0;font-size:16px;line-height:1.65;color:#675b63}
 .mood-section{border-top:1px solid #eadde2;padding-top:22px}
 .mood-section h2{text-align:center;margin:0 0 8px}
+.hero-art{height:205px;margin:-8px -20px 8px;background-image:url('./mountain-jar-hero.svg');background-size:cover;background-position:center 53%;border-radius:0 0 28px 28px;position:relative}
+header{padding:0 8px 18px;overflow:hidden}
+h1{font-size:clamp(27px,7vw,35px);line-height:1.1;color:#283b50;text-shadow:0 1px 0 #fff8}
+.home-panel{background:#fff8f3d9;border-color:#fff3;margin-top:8px}
+.encouragement-card{position:relative;text-align:center;padding:23px 15px 20px;border:2px solid #fff3d8;border-radius:23px;background:linear-gradient(135deg,#fff4e9 0%,#f9e2df 50%,#e8dfe9 100%);box-shadow:0 5px 20px #a36c5730,inset 0 0 0 1px #e8c9c5;margin:0 0 24px}
+.encouragement-heading{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:clamp(25px,6.2vw,34px);font-weight:500;line-height:1.22;color:#302b36;letter-spacing:-.035em}
+.encouragement-heading span{color:#a34e62;font-size:1.05em;margin-left:3px}
+.encouragement-card .daily{max-width:420px;margin:17px auto 0;font-size:17px;line-height:1.65;color:#514650;background:#fffaf8b8;border-radius:15px;padding:14px}
+.open-jar{display:block;margin:19px auto 0;width:min(100%,330px);border:2px solid #f9e4ce;border-radius:999px;padding:14px 20px;background:linear-gradient(180deg,#3d6c83,#23465f);color:#fffaf5;font:600 23px Georgia,serif;box-shadow:0 5px 12px #324b6040;cursor:pointer}
+.open-jar span{font-size:22px;margin-right:10px}
+.open-jar:active{transform:scale(.98)}
+.mood-section{border-top:1px solid #e6d2d2;padding-top:21px}
+.mood-divider{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.mood-divider span{height:1px;background:#526477;flex:1}
+.mood-divider h2{font:600 21px Georgia,serif;color:#283b50;white-space:nowrap;margin:0}
 </style></head>
 <body><main>
-<header><div class="mark">🫙</div><h1>Daily Encouragement and Healing Jar</h1><div class="tag">A little reminder of God’s love,<br>for whatever your heart is feeling.</div></header>
-<section class="panel" id="home">
+<header><div class="hero-art" role="img" aria-label="A glowing glass jar with a cross overlooking mountains at sunset"></div><h1>Daily Encouragement and Healing Jar</h1><div class="tag">A little reminder of God’s love,<br>for whatever your heart is feeling.</div></header>
+<section class="panel home-panel" id="home">
 <div class="encouragement-card">
-<div class="encouragement-heading">A little encouragement<br>for you today <span aria-hidden="true">♡</span></div>
-<p class="daily" id="daily"></p>
+<div class="encouragement-heading">A Little Encouragement<br>for You Today <span aria-hidden="true">♡</span></div>
+<button class="open-jar" id="openJar" type="button"><span aria-hidden="true">♧</span> Open the Jar</button>
+<p class="daily hidden" id="daily"></p>
 </div>
 <div class="mood-section">
-<h2>How are you feeling today?</h2>
+<div class="mood-divider"><span></span><h2>Or Choose a Mood</h2><span></span></div>
 <div class="grid" id="moods"></div>
 </div>
 </section>
@@ -89,6 +105,7 @@ function bibleComUrl(reference){const m=reference.match(/^(1|2|3)?\s*([A-Za-z ]+
 const $=id=>document.getElementById(id);
 const today=new Date(); const day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
 $("daily").textContent=encouragement[((day%encouragement.length)+encouragement.length)%encouragement.length];
+$("openJar").onclick=()=>{const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";};
 moods.forEach(([name,emoji,color])=>{const b=document.createElement("button");b.className="mood";b.style.background=color;b.innerHTML=`<span>${emoji}</span>${name}`;b.onclick=()=>chooseMood(name);$("moods").appendChild(b)});
 let currentMood="",currentVerse=null,used=JSON.parse(localStorage.getItem("usedVerses")||"{}"),favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
 function renderSaved(){const el=$("saved");el.innerHTML="";if(!favorites.length){el.textContent="Your favorite verses will appear here.";return}favorites.forEach(v=>{const d=document.createElement("div");d.style.cssText="padding:10px 0;border-bottom:1px solid #eadde2";d.innerHTML=`<div style="font:16px Georgia;line-height:1.4"></div><div class="ref" style="margin-top:6px"></div>`;d.children[0].textContent=v.text;d.children[1].textContent=v.ref;el.appendChild(d)})}
