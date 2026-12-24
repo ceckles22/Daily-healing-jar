@@ -62,6 +62,7 @@ h1{font-size:clamp(27px,7vw,35px);line-height:1.1;color:#283b50;text-shadow:0 1p
 <div class="encouragement-heading">A Little Encouragement<br>for You Today <span aria-hidden="true">♡</span></div>
 <button class="open-jar" id="openJar" type="button"><span aria-hidden="true">♧</span> Open the Jar</button>
 <p class="daily hidden" id="daily"></p>
+<div class="actions hidden" id="dailyActions"><button class="btn secondary" id="saveDaily" type="button">♡ Save encouragement</button><button class="btn secondary" id="shareDaily" type="button">Share card</button></div>
 </div>
 <div class="mood-section">
 <div class="mood-divider"><span></span><h2>Or Choose a Mood</h2><span></span></div>
@@ -471,7 +472,7 @@ function bibleComUrl(reference){const m=reference.match(/^(1|2|3)?\s*([A-Za-z ]+
 const $=id=>document.getElementById(id);
 const today=new Date(); const day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
 const yearStart=Math.floor(Date.UTC(today.getFullYear(),0,1)/86400000);let dayOfYear=day-yearStart;if(new Date(today.getFullYear(),1,29).getMonth()===1&&today.getMonth()>1)dayOfYear--;const encouragementIndex=((dayOfYear%365)+365)%365;$("daily").textContent=encouragement[encouragementIndex];
-$("openJar").onclick=()=>{const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";if(opening){$("openJar").classList.remove("jar-opening");void $("openJar").offsetWidth;$("openJar").classList.add("jar-opening")}};
+$("openJar").onclick=()=>{const p=$("daily");const opening=p.classList.contains("hidden");p.classList.toggle("hidden");$("dailyActions").classList.toggle("hidden",!opening);$("openJar").innerHTML=opening?"♡ Close the Jar":"♧ Open the Jar";if(opening){$("openJar").classList.remove("jar-opening");void $("openJar").offsetWidth;$("openJar").classList.add("jar-opening")}};
 moods.forEach(([name,emoji,color])=>{const b=document.createElement("button");b.className="mood";b.style.background=color;b.innerHTML=`<span>${emoji}</span>${name}`;b.onclick=()=>chooseMood(name);$("moods").appendChild(b)});
 let currentMood="",currentVerse=null,used=JSON.parse(localStorage.getItem("usedVerses")||"{}"),favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
 function renderSaved(){const el=$("saved");el.innerHTML="";if(!favorites.length){el.textContent="Your favorite verses will appear here.";return}favorites.forEach(v=>{const d=document.createElement("div");d.style.cssText="padding:10px 0;border-bottom:1px solid #eadde2";d.innerHTML=`<div style="font:16px Georgia;line-height:1.4"></div><div class="ref" style="margin-top:6px"></div>`;d.children[0].textContent=v.text;d.children[1].textContent=v.ref;el.appendChild(d)})}
